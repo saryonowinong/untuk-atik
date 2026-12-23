@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untuk Atik Dwi Rahayu — Selamat Ulang Tahun</title>
+<style>
+  :root {
+    --bg: #fdf8f4;
+    --card: #ffffff;
+    --text: #3a312c;
+    --muted: #7a6b63;
+    --accent: #b85d63;
+    --gold: #c9a25e;
+    --line: #eaded4;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Georgia", "Times New Roman", serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.85;
+    overflow-x: hidden;
+  }
+
+  /* Overlay Pembuka (Penting agar musik bisa otomatis menyala saat tombol diklik) */
+  #cover {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(160deg, #2d211d 0%, #4d3530 100%);
+    color: #fffaf5;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+    z-index: 999;
+    transition: opacity 0.9s ease, visibility 0.9s ease;
+  }
+
+  #cover.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #cover .subtitle {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+
+  #cover h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: normal;
+    margin-bottom: 10px;
+  }
+
+  #cover p {
+    max-width: 480px;
+    font-size: 1rem;
+    color: #e7dad1;
+    margin-bottom: 32px;
+    font-style: italic;
+  }
+
+  #openBtn {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--gold);
+    color: #2d211d;
+    border: none;
+    padding: 14px 34px;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  #openBtn:hover {
+    transform: translateY(-2px);
+    background: #d8b473;
+  }
+
+  /* Header Surat */
+  header {
+    text-align: center;
+    padding: 72px 20px 36px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  header .tag {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  header h2 {
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    font-weight: normal;
+    color: #2d211d;
+    margin-bottom: 10px;
+  }
+
+  header .date {
+    color: var(--muted);
+    font-style: italic;
+    font-size: 0.98rem;
+  }
+
+  /* Garis Waktu / Timeline */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 10px 20px 90px;
+    position: relative;
+  }
+
+  .chapter {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px 30px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 24px rgba(58, 49, 44, 0.04);
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .chapter.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .chapter .year {
+    display: inline-block;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: #f9eeef;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+
+  .chapter p {
+    font-size: 1.03rem;
+    text-align: justify;
+    margin-bottom: 12px;
+  }
+
+  .chapter p:last-child {
+    margin-bottom: 0;
+  }
+
+  .chapter.finale {
+    background: linear-gradient(180deg, #fffaf6 0%, #fff 100%);
+    border: 1px solid var(--gold);
+    box-shadow: 0 12px 32px rgba(201, 162, 94, 0.14);
+  }
+
+  .chapter.finale .year {
+    background: #fbf3e4;
+    color: #8f6c2d;
+  }
+
+  .signature {
+    margin-top: 24px;
+    text-align: right;
+    font-style: italic;
+    color: #2d211d;
+    font-size: 1.08rem;
+  }
+
+  /* Tombol Musik Mengambang */
+  #musicControl {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(45, 33, 29, 0.9);
+    color: #fffaf5;
+    border: 1px solid var(--gold);
+    border-radius: 50px;
+    padding: 10px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    z-index: 100;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+    padding-bottom: 50px;
+    font-style: italic;
+  }
+
+  @media (max-width: 600px) {
+    .chapter {
+      padding: 22px 20px;
+    }
+    .chapter p {
+      text-align: left;
+      font-size: 0.98rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Pastikan file musik MP3 berada di satu folder yang sama dengan nama lagu.mp3 -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="lagu.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Sampul Pembuka -->
+  <section id="cover">
+    <div class="subtitle">Sebuah Surat di Hari Ulang Tahunmu</div>
+    <h1>Atik Dwi Rahayu</h1>
+    <p>Dari Agustus 2007 hingga hari ini — terima kasih telah sudi memungut, bertahan, dan berjalan sejauh ini bersamaku.</p>
+    <button id="openBtn">Buka Surat &amp; Putar Musik</button>
+  </section>
+
+  <!-- Isi Surat -->
+  <header>
+    <div class="tag">2007 — 2026</div>
+    <h2>Selamat Ulang Tahun, Sayangku</h2>
+    <div class="date">24 Desember 2026 &bull; Dari suamimu yang selalu mencintaimu</div>
+  </header>
+
+  <main>
+    <article class="chapter">
+      <div class="year">Agustus 2007</div>
+      <p>Waktu kuliah semester 1 aku terlihat seperti sampah, mahasiswa dengan pakaian paling lusuh dan tidak menarik, bermodal sepeda kayuh butut dengan beberapa baut kendor yang harus dipukul beberapa kali setiap beberapa meter agar tetap bisa berjalan dengan baik. Semiskin itu.</p>
+    </article>
+
+    <article class="chapter">
+      <div class="year">Mei 2008</div>
+      <p>Di penghujung semester 2 akhirnya aku dibuang oleh orang yang dulu aku kira mau menemaniku seumur hidup, orang yang kupercaya sejak SMA. Ternyata dia tidak sekuat yang kuharapkan. Kecewa pasti, tapi aku tidak berhak apa-apa juga kan, lagi pula memang aku tak pantas. Impianku runtuh saat itu juga, mimpiku hancur.</p>
+      <p>Sejak saat itu aku berusaha mencari sandaran lagi, kayaknya aku sulit melanjutkan hidup yang seperti ini tanpa ada pegangan lagi. Dari sekian teman perempuanmu, hanya kamu yang aku lihat, tapi aku tidak bisa mengatakan, hanya bisa berharap dalam diam: tolong lihat aku sebentar saja dong. Hatiku berharap kamu mau tidak bantu aku? Tarik aku, mau kan? Tapi... emang aku siapa? Ya sudahlah, aku coba jalani sekuat tenaga aja, kalaupun tidak kuat mungkin mati juga jadi pilihan, toh hidup sudah seberat ini.</p>
+    </article>
+
+    <article class="chapter">
+      <div class="year">November 2008</div>
+      <p>Aku sadar hidup harus terus berjalan. Kuberanikan diri mulai aktif menghubungimu dengan SMS, kurangkai kata puitis berharap kamu menangkap keresahanku. Memang aku kirimkan ke kalian berdua, kamu dan temanmu. Waktu itu aku hanya berharap di antara kalian ada yang sudi memungutku, anggap saja saat itu aku sedang mengemis. Sayangnya justru temanmu yang kelihatan memberi respons sedangkan kamu biasa saja. Aku kira kamu benar-benar tidak tertarik dengan mahasiswa lusuh ini. Sudahlah, aku beranikan diri mengemis kepada temanmu tapi ternyata mungkin dia hanya sekadar kasihan saja dan jelas hasilnya gagal. Kayaknya hidupku sudah selesai, harapanku tinggal kamu seorang, tapi kan kamu tidak begitu respons, jangan-jangan hasilnya juga gagal.</p>
+    </article>
+
+    <article class="chapter">
+      <div class="year">Akhir Semester 4</div>
+      <p>Kamu jadian dengan orang lain. Jantungku terasa berhenti. “Lho kok kamu bisa dengan orang itu, apa karena dia ganteng, apa karena dia punya motor, apa karena apa?” Aku panik, aku kaget, terus aku harus bagaimana, padahal selama ini aku kerja mengajar di beberapa tempat setidaknya biar aku tidak sampah-sampah amat. Mungkin 2 atau 3 bulan setelah itu aku mendengar kamu memutuskan pacarmu. Katanya pacarmu tidak mau, tapi aku tidak ingin kehilangan kesempatan lagi, aku mulai mendekatimu.</p>
+      <p>Aku minta bantuanmu mengoreksi hasil ujian anak muridku dengan upah koreksinya aku berikan ke kamu. Sebenarnya kamu tahu kan kalau itu cuma sekadar alasan agar aku dekat dengan kamu? Lagi pula uang sekitar 15 sampai dengan 25 ribu itu kamu tidak butuh-butuh amat, tapi di luar dugaan kamu mau menerimanya. Aku senang banget. Pertama kali aku memintamu di depan gerbang kampus, kemudian aku serahkan dokumen ke kos-kosanmu. Mungkin untuk pertama kalinya aku ke kos-kosanmu, kamu sambut dengan penampilanmu yang tidak akan pernah aku lupakan: kaos hijau celana merah di atas lutut, itu penampilanmu tanpa kerudung yang sebelumnya pernah aku lihat di semester 2. Sangat cantik...</p>
+      <p>Waktu berlalu, aku merasa kamu mulai melihatku, hubungan kita kelihatannya makin dekat. Kelihatannya alasan koreksian hasil ujian anak muridku berhasil.</p>
+    </article>
+
+    <article class="chapter">
+      <div class="year">Agustus 2009</div>
+      <p>Akhirnya aku beranikan mengajukan permohonan kepadamu, di malam hari selepas magrib, melalui sambungan telepon. Aku memohon dan berharap kamu mau memungutku. Aku kira malam itu akan menjadi sulit dan kembali ditolak. Tak kusangka, kamu bersedia memungut mahasiswa miskin, yang lusuh dan buruk rupa ini. Apalagi kamu tidak hanya berniat pacaran tapi kamu juga tegaskan harus sampai serius yang artinya ke jenjang pernikahan.</p>
+      <p>Sejak saat itu aku berjanji, dulu aku pernah sebegitu cerobohnya menyerahkan seluruh hatiku ke wanita yang seharusnya tidak berhak yang kemudian dihancurkannya. Kali ini meski perlahan, aku akan kembali persembahkan cinta terbaikku untukmu. Kali ini kamu berhak. Beri aku waktu merapikan kembali puing-puing hati yang sebelumnya telah dihancurkan, setelah itu kamu juga akan tahu, kalau aku sudah mencintai akan kuberikan segalanya jiwa dan ragaku. Terima kasih banyak untuk kepercayaan yang kamu berikan, <strong>ATIK DWI RAHAYU</strong>, aku berjanji tidak akan mengecewakanmu.</p>
+      <p>Waktu berjalan, baru aku tahu ternyata kamu juga berasal dari keluarga yang broken home, kisahmu tidak jauh beda denganku, bedanya ibumu masih menyupport secara finansial sehingga tidak begitu kekurangan. Meski pacaran, pada akhirnya aku menyerahkan seluruh gaji yang kuterima kepadamu. Kamu memasak buatku, hampir separuh waktu kita habiskan bersama: makan, belajar, main kita bersama, bahkan kita menabung untuk persiapan menikah di Bank Danamon, uang 500 ribu, 1 juta kita kumpulkan sedikit demi sedikit. Saat itu kamulah duniaku, dan begitu pula kamu. Kita seolah sudah menjadi suami istri, hanya saja tidak tinggal seatap dan tidak tidur bersama.</p>
+    </article>
+
+    <article class="chapter">
+      <div class="year">Desember 2011</div>
+      <p>Kita lulus. Kita bisa lulus bareng dengan kakak angkatan kita, itu prestasi kita. Aku menjadi lulusan terbaik untuk 2 angkatan yang wisuda bersamaan itu, menerima plakat wisudawan terbaik Sistem Informasi didampingi oleh kedua orang tuaku yang sudah tidak lagi suami istri. Setidaknya aku sudah kasih bukti ke mereka: mungkin dulu kalian tidak memberi hidup yang layak pada anakmu, tapi toh aku tetap bisa persembahkan prestasi kan? Sejak sebelum lulus kamu sudah bekerja di BAAK kampus dengan gaji 500 ribu/bulan, aku masih mengajar dengan penghasilan yang hampir sama. Praktis kita hidup dengan uang sekitar 1 jutaan/bulan. Kalau tidak dibantu sama mamamu kita pasti kewalahan.</p>
+    </article>
+
+    <article class="chapter">
+      <div class="year">Januari — Februari 2012</div>
+      <p>Januari 2012 akhirnya ada jalan rezeki, kantor Pengadilan Agama Pati membutuhkan tenaga honorer IT. Pembantu Ketua III (Kemahasiswaan) memintaku untuk ikut seleksi. Pembantu Ketua I (Akademik) menahan ijazahku karena dia ingin perlakuan cepat dalam skripsi kemarin agar aku mau mengajar menjadi dosen di kampus. Akhirnya tanpa membawa ijazah aku tetap datang melapor ke kantor Pengadilan Agama Pati. Di sana sudah ada 3 kompetitor: 1 kakak tingkatku yang wisuda bareng, 1 lagi mahasiswa dari Universitas Muria Kudus. Kita pun diseleksi, pertengahan bulan Januari aku diminta bersiap-siap mulai ngantor bulan depan.</p>
+      <p>1 Februari 2012 aku resmi menjadi pegawai honorer IT di Pengadilan Agama Pati, gaji 1 juta ditambah uang kehadiran sekitar 200 ribu. Gajian pertama di bulan Maret semua langsung aku kasih ke kamu. Akhirnya pelan-pelan kita bisa mulai menata hidup kita.</p>
+    </article>
+
+    <article class="chapter">
+      <div class="year">Maret — Oktober 2012</div>
+      <p>Maret 2012 aku berkunjung ke rumah pak dhe sebagai walimu. Aku memohon kepada beliau untuk merestui kita dan mengizinkan kita menikah mengingat setidaknya saya sudah ada pekerjaan meskipun hanya baru honorer.</p>
+      <p>Singkat cerita aku ketemu keluarga besarmu, kita tunangan di sekitar bulan Agustus, dan <strong>30 Oktober 2012</strong> kita adalah pasangan suami istri yang sah. Mas kawin cincin 3 gram dan uang tunai Rp2.012.000 kalau tidak salah sebagai mahar, dan tidak kusangka cincin tahun itu menjadi perhiasan satu-satunya yang aku berikan sampai sekarang tahun 2026.</p>
+      <p>Tiap tahun gaji honorer meningkat mungkin beberapa ratus ribu, ada juga tunjangan tambahan dan kerjaan sampingan. Jika ditotal-total kita hidup dengan anggaran sekitar 3 sampai 4 juta per bulan. Setelah kamu bekerja di Dinas Pendidikan sebagai tenaga harian lepas, pendapatanmu pun meningkat meskipun tidak seberapa. Kita lalui hidup seperti itu bersama 2 orang anak laki-laki kita yang lahir di tahun 2013 dan 2017.</p>
+    </article>
+
+    <article class="chapter">
+      <div class="year">Desember 2020 — Sekarang</div>
+      <p>Desember 2020 aku lulus CPNS dan penempatan di Jakarta. Pendapatan kita meningkat pesat. Kamu rela tidak bekerja dan mendampingiku ke Jakarta. Kehidupanku dan kemauanmu mendampingiku mengajarkan hidup kita yang sederhana. Sedikit demi sedikit kita bisa menabung: sekarang kita punya mobil tua, motor listrik, motor bensin, rumah kita yang di Pati juga kita lunasi sebelum jatuh tempo, kita bisa beli sawah, kolam ikan, dan kebun di desamu Kincang, Banjarnegara. Di rekeningmu ada SBN 100 juta dan saldo di atas 10 juta, di rekeningku ada 26 juta dan 8 juta, di rekening kebutuhan sehari-hari ada sekitar 3 juta.</p>
+    </article>
+
+    <article class="chapter finale">
+      <div class="year">Hari Ini &bull; 24 Desember 2026</div>
+      <p>Sungguh jika dipikir-pikir ini sangat mengharukan. Mengingat perjalanan yang dulu pahit dan getir banget, sekarang kita bisa ada di posisi yang seperti ini adalah anugerah yang luar biasa. Kita mungkin belum berada di posisi yang top, kita masih berjuang dan berusaha terus. Tapi sekian tahun berjuang bersama, kali ini aku beranikan diri memberikan sesuatu yang tidak selalu dinilai secara ekonomis.</p>
+      <p>Ini <strong>kalung dari The Palace</strong>, bukan harganya seberapa, tapi ini terima kasihku untuk orang yang ketika orang lain bahkan tidak memandangku, kamu mau menerima dan memungutku. Ini hanya sekadar simbol yang menunjukkan bahwa kamulah pemenang hatiku.</p>
+      <p>Terima kasih banyak ya sayangku. Aku akan selalu menjadi yang terbaik untukmu dan keluarga kita. Aku akan setia sampai maut memisahkan kita, dan andaikata dihidupkan kembali jika boleh meminta, aku meminta untuk tetap dipertemukan denganmu kembali.</p>
+      <p>Terima kasih banyak, aku sangat cinta dan sayang kepadamu. Terima kasih untuk semuanya. Mohon dimaafkan kalau aku masih temperamen, atau suara kerasku menakutimu. Aku sayang kamu.</p>
+      <div class="signature">Selamanya milikmu,<br>Suamimu</div>
+    </article>
+  </main>
+
+  <footer>Dibuat khusus untuk ulang tahun Atik Dwi Rahayu &bull; 2026</footer>
+
+  <button id="musicControl" title="Putar / Jeda Musik">
+    <span id="musicIcon">⏸</span>
+    <span id="musicText">Musik Aktif</span>
+  </button>
+
+  <script>
+    const cover = document.getElementById('cover');
+    const openBtn = document.getElementById('openBtn');
+    const bgMusic = document.getElementById('bgMusic');
+    const musicControl = document.getElementById('musicControl');
+    const musicIcon = document.getElementById('musicIcon');
+    const musicText = document.getElementById('musicText');
+
+    // Buka surat & putar musik
+    openBtn.addEventListener('click', () => {
+      cover.classList.add('hidden');
+      bgMusic.play().then(() => {
+        musicIcon.textContent = '⏸';
+        musicText.textContent = 'Musik Aktif';
+      }).catch(() => {
+        musicIcon.textContent = '▶';
+        musicText.textContent = 'Putar Musik';
+      });
+    });
+
+    // Tombol Play/Pause mengambang
+    musicControl.addEventListener('click', () => {
+      if (bgMusic.paused) {
+        bgMusic.play();
+        musicIcon.textContent = '⏸';
+        musicText.textContent = 'Musik Aktif';
+      } else {
+        bgMusic.pause();
+        musicIcon.textContent = '▶';
+        musicText.textContent = 'Musik Dijeda';
+      }
+    });
+
+    // Animasi muncul perlahan saat di-scroll
+    const chapters = document.querySelectorAll('.chapter');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    chapters.forEach(ch => observer.observe(ch));
+  </script>
+</body>
+</html>
