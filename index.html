@@ -29,7 +29,6 @@
     overflow-x: hidden;
   }
 
-  /* Overlay Pembuka (Penting agar musik bisa otomatis menyala saat tombol diklik) */
   #cover {
     position: fixed;
     inset: 0;
@@ -94,7 +93,6 @@
     background: #d8b473;
   }
 
-  /* Header Surat */
   header {
     text-align: center;
     padding: 72px 20px 36px;
@@ -124,11 +122,10 @@
     font-size: 0.98rem;
   }
 
-  /* Garis Waktu / Timeline */
   main {
     max-width: 780px;
     margin: 0 auto;
-    padding: 10px 20px 90px;
+    padding: 10px 20px 120px;
     position: relative;
   }
 
@@ -192,31 +189,55 @@
     font-size: 1.08rem;
   }
 
-  /* Tombol Musik Mengambang */
-  #musicControl {
+  /* Panel Musik Mengambang */
+  #musicDock {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: rgba(45, 33, 29, 0.9);
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(45, 33, 29, 0.94);
     color: #fffaf5;
     border: 1px solid var(--gold);
-    border-radius: 50px;
-    padding: 10px 16px;
+    border-radius: 999px;
+    padding: 6px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 0.82rem;
-    cursor: pointer;
+    font-size: 0.8rem;
     display: flex;
     align-items: center;
-    gap: 8px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    gap: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     z-index: 100;
+    max-width: calc(100vw - 24px);
+  }
+
+  .dock-btn {
+    background: transparent;
+    color: #fffaf5;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 13px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .dock-btn.active {
+    background: var(--gold);
+    color: #2d211d;
+    font-weight: 600;
+  }
+
+  .dock-btn.icon-btn {
+    border: 1px solid rgba(255, 250, 245, 0.25);
+    padding: 8px 11px;
   }
 
   footer {
     text-align: center;
     color: var(--muted);
     font-size: 0.88rem;
-    padding-bottom: 50px;
+    padding-bottom: 76px;
     font-style: italic;
   }
 
@@ -228,25 +249,29 @@
       text-align: left;
       font-size: 0.98rem;
     }
+    .dock-btn {
+      padding: 8px 10px;
+      font-size: 0.75rem;
+    }
   }
 </style>
 </head>
 <body>
 
-  <!-- Pastikan file musik MP3 berada di satu folder yang sama dengan nama lagu.mp3 -->
-  <audio id="bgMusic" loop preload="auto">
+  <audio id="audioInst" loop preload="auto">
+    <source src="instumen.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="audioVocal" loop preload="auto">
     <source src="lagu.mp3" type="audio/mpeg">
   </audio>
 
-  <!-- Sampul Pembuka -->
   <section id="cover">
     <div class="subtitle">Sebuah Surat di Hari Ulang Tahunmu</div>
     <h1>Atik Dwi Rahayu</h1>
     <p>Dari Agustus 2007 hingga hari ini — terima kasih telah sudi memungut, bertahan, dan berjalan sejauh ini bersamaku.</p>
-    <button id="openBtn">Buka Surat &amp; Putar Musik</button>
+    <button id="openBtn">Buka Surat &amp; Putar Instrumen</button>
   </section>
 
-  <!-- Isi Surat -->
   <header>
     <div class="tag">2007 — 2026</div>
     <h2>Selamat Ulang Tahun, Sayangku</h2>
@@ -319,45 +344,60 @@
 
   <footer>Dibuat khusus untuk ulang tahun Atik Dwi Rahayu &bull; 2026</footer>
 
-  <button id="musicControl" title="Putar / Jeda Musik">
-    <span id="musicIcon">⏸</span>
-    <span id="musicText">Musik Aktif</span>
-  </button>
+  <div id="musicDock" aria-label="Kontrol Musik">
+    <button id="btnInst" class="dock-btn active" type="button">Instrumen</button>
+    <button id="btnVocal" class="dock-btn" type="button">Vokal</button>
+    <button id="btnToggle" class="dock-btn icon-btn" type="button" title="Putar / Jeda">⏸</button>
+  </div>
 
   <script>
     const cover = document.getElementById('cover');
     const openBtn = document.getElementById('openBtn');
-    const bgMusic = document.getElementById('bgMusic');
-    const musicControl = document.getElementById('musicControl');
-    const musicIcon = document.getElementById('musicIcon');
-    const musicText = document.getElementById('musicText');
+    const audioInst = document.getElementById('audioInst');
+    const audioVocal = document.getElementById('audioVocal');
+    const btnInst = document.getElementById('btnInst');
+    const btnVocal = document.getElementById('btnVocal');
+    const btnToggle = document.getElementById('btnToggle');
 
-    // Buka surat & putar musik
+    let currentTrack = 'inst';
+
+    function setActiveUI(track, isPlaying) {
+      currentTrack = track;
+      btnInst.classList.toggle('active', track === 'inst');
+      btnVocal.classList.toggle('active', track === 'vocal');
+      btnToggle.textContent = isPlaying ? '⏸' : '▶';
+    }
+
+    function playTrack(track) {
+      const target = track === 'vocal' ? audioVocal : audioInst;
+      const other = track === 'vocal' ? audioInst : audioVocal;
+
+      other.pause();
+      target.play().then(() => {
+        setActiveUI(track, true);
+      }).catch(() => {
+        setActiveUI(track, false);
+      });
+    }
+
     openBtn.addEventListener('click', () => {
       cover.classList.add('hidden');
-      bgMusic.play().then(() => {
-        musicIcon.textContent = '⏸';
-        musicText.textContent = 'Musik Aktif';
-      }).catch(() => {
-        musicIcon.textContent = '▶';
-        musicText.textContent = 'Putar Musik';
-      });
+      playTrack('inst');
     });
 
-    // Tombol Play/Pause mengambang
-    musicControl.addEventListener('click', () => {
-      if (bgMusic.paused) {
-        bgMusic.play();
-        musicIcon.textContent = '⏸';
-        musicText.textContent = 'Musik Aktif';
+    btnInst.addEventListener('click', () => playTrack('inst'));
+    btnVocal.addEventListener('click', () => playTrack('vocal'));
+
+    btnToggle.addEventListener('click', () => {
+      const activeAudio = currentTrack === 'vocal' ? audioVocal : audioInst;
+      if (activeAudio.paused) {
+        activeAudio.play().then(() => setActiveUI(currentTrack, true));
       } else {
-        bgMusic.pause();
-        musicIcon.textContent = '▶';
-        musicText.textContent = 'Musik Dijeda';
+        activeAudio.pause();
+        setActiveUI(currentTrack, false);
       }
     });
 
-    // Animasi muncul perlahan saat di-scroll
     const chapters = document.querySelectorAll('.chapter');
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
